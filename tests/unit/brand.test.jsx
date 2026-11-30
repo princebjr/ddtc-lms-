@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// D39 and CLAUDE.md: the brand block is the gölarae logo directly above the exact text
-// "from gölarae", with nothing between them; "powered by gölarae" never appears. LogoMark paints
+// D39, CLAUDE.md and ADR-032 (owner, 2026-11-30): the brand block reads "from gölarae" as one lockup: "from"
+// centred on top, then the gölarae logo with the word "gölarae" beside it; "powered by gölarae" never appears. LogoMark paints
 // through the logo token. The Google button follows D27 (label, official mark, not a primary button).
 import { render, screen } from '@testing-library/react';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -11,19 +11,26 @@ import { GOOGLE_BUTTON_LABEL, GoogleButton } from '@/components/brand/GoogleButt
 import { LogoMark } from '@/components/brand/LogoMark.jsx';
 
 describe('BrandBlock', () => {
-  it('shows the gölarae logo directly above the exact text "from gölarae", nothing between', () => {
+  it('shows "from" on top, then the gölarae logo with the word "gölarae" beside it, nothing else', () => {
     const { container } = render(<BrandBlock />);
     const block = /** @type {HTMLElement} */ (container.querySelector('[data-slot="brand-block"]'));
-    const children = [...block.children];
-    expect(children).toHaveLength(2);
-    expect(children[0]).toHaveAttribute('data-logo', 'golarae');
-    expect(children[1].textContent).toBe('from gölarae');
+    const [from, lockup, ...rest] = [...block.children];
+    expect(rest).toHaveLength(0);
+    expect(from).toHaveAttribute('data-slot', 'brand-from');
+    expect(from.textContent).toBe('from');
+    const [logo, name, ...more] = [...lockup.children];
+    expect(more).toHaveLength(0);
+    expect(logo).toHaveAttribute('data-logo', 'golarae');
+    expect(name.textContent).toBe('gölarae');
+    expect(`${from.textContent} ${name.textContent}`).toBe(BRAND_LINE);
     expect(BRAND_LINE).toBe('from gölarae');
   });
 
-  it('the logo has an accessible name', () => {
-    render(<BrandBlock />);
-    expect(screen.getByRole('img', { name: 'gölarae logo' })).toBeInTheDocument();
+  it('the logo is decorative: the word beside it names it, so it is read only once', () => {
+    const { container } = render(<BrandBlock />);
+    expect(screen.queryByRole('img', { name: 'gölarae logo' })).toBeNull();
+    expect(container.querySelector('[data-logo="golarae"]')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('gölarae')).toBeInTheDocument();
   });
 });
 

@@ -74,11 +74,11 @@ function expectBrandDirectlyBelowForm(container) {
   // The card holds the form and the Google button; the brand block comes after both.
   expect(card.querySelector('form')).not.toBeNull();
   expect(card.querySelector('[data-slot="google-button"]')).not.toBeNull();
-  // Logo first, then exactly "from gölarae", nothing in between.
-  const [logo, text, ...rest] = /** @type {HTMLElement} */ (brand).children;
-  expect(logo.getAttribute('data-slot')).toBe('logo-mark');
-  expect(text.textContent).toBe(BRAND_LINE);
+  // "from" on top, then the logo with "gölarae" beside it (ADR-032), nothing else.
+  const [from, lockup, ...rest] = /** @type {HTMLElement} */ (brand).children;
   expect(rest).toHaveLength(0);
+  expect(lockup.firstElementChild?.getAttribute('data-slot')).toBe('logo-mark');
+  expect(`${from.textContent} ${lockup.textContent}`).toBe(BRAND_LINE);
 }
 
 afterEach(() => {
