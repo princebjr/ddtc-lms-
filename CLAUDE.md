@@ -29,7 +29,7 @@ React, Vite, JavaScript (ES modules) with JSDoc types checked by `tsc --checkJs`
 - Grades are computed only by `calculate_course_grades`. No stored aggregates and no formulas in frontend code.
 
 **Product**
-- The brand block sits directly below the Sign In and Sign Up forms: the gölarae logo, then directly beneath it the text `from gölarae`. Never write "powered by gölarae".
+- The brand block sits directly below the Sign In and Sign Up forms and reads `from gölarae`: the word "from" centred on top, then the gölarae logo with the word "gölarae" beside it on its right (owner change, ADR-032, 2026-11-30). Never write "powered by gölarae".
 - Use "Lessons", "Courses" and "Assignments". Never "modules" or "terms".
 - Only the toasts and floating action buttons listed in `docs/UI_FEEDBACK.md` exist.
 

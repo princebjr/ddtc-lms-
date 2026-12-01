@@ -212,18 +212,25 @@ test('no flash: a signed-out visitor never sees protected content, a signed-in u
   expect(await page.evaluate(() => /** @type {any} */ (window).__seen.signIn)).toBe(false);
 });
 
-test('the brand block sits directly below the Sign In and Sign Up forms, logo above text', async ({ page }) => {
+test('the brand block sits directly below the Sign In and Sign Up forms: "from" centred on top, the word beside the logo', async ({ page }) => {
   for (const path of ['/login', '/signup']) {
     await page.goto(path);
     const brand = page.locator('[data-slot="brand-block"]');
     await expect(brand).toBeVisible();
-    await expect(brand.locator('p')).toHaveText('from gölarae');
+    await expect(brand.locator('[data-slot="brand-from"]')).toHaveText('from');
+    await expect(brand.locator('[data-slot="brand-name"]')).toHaveText('gölarae');
     const card = await page.locator('section[aria-labelledby="auth-title"]').boundingBox();
+    const from = await brand.locator('[data-slot="brand-from"]').boundingBox();
+    const lockup = await brand.locator('[data-slot="brand-lockup"]').boundingBox();
     const logo = await brand.locator('[data-slot="logo-mark"]').boundingBox();
-    const text = await brand.locator('p').boundingBox();
-    if (!card || !logo || !text) throw new Error('brand block not laid out');
-    expect(logo.y, `${path}: logo below the form`).toBeGreaterThanOrEqual(card.y + card.height);
-    expect(text.y, `${path}: text below the logo`).toBeGreaterThanOrEqual(logo.y + logo.height - 1);
+    const name = await brand.locator('[data-slot="brand-name"]').boundingBox();
+    if (!card || !from || !lockup || !logo || !name) throw new Error('brand block not laid out');
+    expect(from.y, `${path}: brand block below the form`).toBeGreaterThanOrEqual(card.y + card.height);
+    expect(lockup.y, `${path}: logo and word below "from"`).toBeGreaterThanOrEqual(from.y + from.height - 1);
+    expect(name.x, `${path}: the word to the right of the logo`).toBeGreaterThanOrEqual(logo.x + logo.width - 1);
+    expect(Math.abs(name.y + name.height / 2 - (logo.y + logo.height / 2)), `${path}: word level with the logo`).toBeLessThanOrEqual(3);
+    const centre = (/** @type {{ x: number, width: number }} */ b) => b.x + b.width / 2;
+    expect(Math.abs(centre(from) - centre(lockup)), `${path}: "from" centred over the logo and word`).toBeLessThanOrEqual(2);
   }
 });
 
